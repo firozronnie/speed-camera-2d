@@ -5,6 +5,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'backgrounds/**'
+      - 'elements/**'
       - 'package.json'
       - 'package-lock.json'
       - 'remotion.config.ts'
