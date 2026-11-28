@@ -37,9 +37,12 @@ export const CAMERA_KEYFRAMES: CameraKeyframe[] = [
   // Shot 8 (441-503) SLOW! painted on road — top-down drift
   [470, 1.1, 0, 0.5],
   [503, 1.15, 0.3, 0.5],
-  // Shot 9 (504-550) camera box close-up — pole is on the right of the picture
-  [527, 1.5, 0.6, -0.2],
-  [550, 1.5, 0.4, -0.2],
+  // Shot 9 (504-550) camera box close-up — pole is on the right of the picture.
+  // z 1.2 (not 1.5): at 1.5 the zoom only showed sky + the distant road, so
+  // the pole's base landed on the far vanishing point and read as floating.
+  // At 1.2 the near road fills the bottom third and the pole stands on it.
+  [527, 1.2, 0.6, -0.2],
+  [550, 1.2, 0.4, -0.2],
   // Shot 10 (551-611) X-ray gag
   [580, 1.3, 0, 0],
   [611, 1.38, 0.35, 0.15],
@@ -85,15 +88,18 @@ export const CAMERA_KEYFRAMES: CameraKeyframe[] = [
   // Shot 23 (1476-1513) white car enters from the right
   [1495, 1.2, 0.2, 0.1],
   [1513, 1.15, -0.2, 0],
-  // Shot 24 (1514-1576) mocker defeated
-  [1545, 1.3, 0.3, 0],
-  [1576, 1.35, 0.15, 0.05],
+  // Shot 24 (1514-1576) mocker defeated — pulled back (was 1.3-1.35) so the
+  // red car sits ON the dusk road instead of floating in front of the houses
+  [1545, 1.15, 0.3, 0],
+  [1576, 1.2, 0.15, 0.05],
   // Shot 25 (1577-1641) family on the sofa
   [1600, 1.15, 0, 0.2],
   [1641, 1.2, 0.15, 0.25],
-  // Shot 26 (1642-1731) red face payoff — closest, then hold on the red face
-  [1680, 1.5, 0, 0.1],
-  [1731, 1.38, -0.35, 0.2],
+  // Shot 26 (1642-1731) red face payoff — medium sofa shot (was a 1.5x
+  // close-up on ONE giant character). Same framing as shot 25 so the sofa
+  // trio stays put and the TV stays visible.
+  [1680, 1.2, 0, 0.15],
+  [1731, 1.18, -0.1, 0.2],
 ];
 
 export type CameraState = {z: number; tx: number; ty: number};

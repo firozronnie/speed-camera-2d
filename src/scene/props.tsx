@@ -164,17 +164,20 @@ export const SlowPaint: React.FC = () => (
 );
 
 export const CameraBox: React.FC<{display: string}> = ({display}) => (
-  <svg viewBox="0 0 260 340" style={{width: '100%', height: 'auto', display: 'block'}}>
-    {/* pole */}
-    <rect x={118} y={120} width={24} height={220} fill="#6E7078" stroke={INK} strokeWidth={4} />
-    {/* box */}
-    <rect x={40} y={30} width={180} height={100} rx={16} fill="#3a3f45" stroke={INK} strokeWidth={5} />
-    <circle cx={130} cy={80} r={30} fill="#20294A" stroke={INK} strokeWidth={4} />
-    <circle cx={130} cy={80} r={14} fill="#7FC4E8" stroke={INK} strokeWidth={3} />
-    <circle cx={124} cy={74} r={4} fill="#ffffff" />
-    {/* display */}
-    <rect x={52} y={142} width={156} height={44} rx={8} fill="#0e1526" stroke={INK} strokeWidth={4} />
-    <text x={130} y={172} textAnchor="middle" fontSize={22} fontWeight={800} fill="#7CFC98" fontFamily="Arial, sans-serif">
+  // Tall pole-to-ground design (viewBox 320x900): the box is small and the
+  // pole runs all the way to the bottom edge, so it always reaches the
+  // ground. Display text is sized to fit fully inside the display panel.
+  <svg viewBox="0 0 320 900" style={{width: '100%', height: 'auto', display: 'block'}}>
+    {/* pole — reaches the bottom of the frame */}
+    <rect x={148} y={120} width={24} height={780} fill="#6E7078" stroke={INK} strokeWidth={4} />
+    {/* box — smaller than before */}
+    <rect x={70} y={30} width={180} height={100} rx={16} fill="#3a3f45" stroke={INK} strokeWidth={5} />
+    <circle cx={160} cy={80} r={30} fill="#20294A" stroke={INK} strokeWidth={4} />
+    <circle cx={160} cy={80} r={14} fill="#7FC4E8" stroke={INK} strokeWidth={3} />
+    <circle cx={152} cy={72} r={4} fill="#ffffff" />
+    {/* display — text fits inside (16px, ~134px wide in a 164px panel) */}
+    <rect x={78} y={140} width={164} height={44} rx={8} fill="#0e1526" stroke={INK} strokeWidth={4} />
+    <text x={160} y={170} textAnchor="middle" fontSize={16} fontWeight={800} fill="#7CFC98" fontFamily="Arial, sans-serif">
       {display}
     </text>
   </svg>
@@ -220,14 +223,15 @@ export const Banknotes: React.FC<{
     if (mode === 'burst') {
       const dist = Math.min(1, t / 22) * (180 + r1 * 260);
       const ang = r2 * Math.PI * 2;
-      x = 50 + Math.cos(ang) * dist * 0.45;
-      y = 42 + Math.sin(ang) * dist * 0.28 - Math.min(1, t / 22) * 60 * r3;
+      // Clamped to the frame — no note may park in a corner or off-screen.
+      x = Math.min(94, Math.max(6, 50 + Math.cos(ang) * dist * 0.45));
+      y = Math.min(94, Math.max(6, 42 + Math.sin(ang) * dist * 0.28 - Math.min(1, t / 22) * 60 * r3));
       rot = (r3 - 0.5) * 160 + t * 2;
     } else {
       const speed = 2.2 + r1 * 2.4;
       const startY = -12 - r2 * 30;
-      y = (startY + t * speed) % 112;
-      x = 4 + r2 * 92 + Math.sin((t + i * 9) * 0.06) * 3;
+      y = (startY + t * speed) % 94;
+      x = Math.min(94, Math.max(6, 4 + r2 * 92 + Math.sin((t + i * 9) * 0.06) * 3));
       rot = Math.sin((t + i * 7) * 0.05) * 40;
     }
     notes.push(

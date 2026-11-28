@@ -2,6 +2,10 @@
 // big round WHITE head, dot eyes, thick black outline, NO nose, NO ears,
 // hair only as side-hair or caps, small moustache at most, thin black stick
 // arms (no fingers) and legs, small dark oval shoes. Skin = the white head.
+// Hero wears a mustard-orange jacket, RED scarf, dark blue trousers, grey
+// flat cap. Eyes blink (short lines); shock = white circles with dots,
+// anger = angled slits. A soft contact shadow grounds the feet — nothing
+// may float (ladder pose excepted: the character is up on the ladder).
 // NEVER a 3D character. Drawn as pure SVG — no three.js anywhere.
 import React from 'react';
 
@@ -35,6 +39,8 @@ export type CharacterProps = {
   capColor?: string;
   hair?: string;
   moustache?: string;
+  scarf?: boolean; // hero's red scarf
+  blink?: boolean; // eyes become short lines for a few frames
   flip?: boolean;
   walking?: boolean;
   walkPhase?: number; // 0..1, drives the gait
@@ -52,7 +58,7 @@ function lerpColor(a: string, b: string, t: number): string {
   return `rgb(${out[0]}, ${out[1]}, ${out[2]})`;
 }
 
-function Eyes({emotion}: {emotion: Emotion}) {
+function Eyes({emotion, blink}: {emotion: Emotion; blink?: boolean}) {
   if (emotion === 'shock') {
     return (
       <>
@@ -72,12 +78,20 @@ function Eyes({emotion}: {emotion: Emotion}) {
     );
   }
   if (emotion === 'grumpy') {
+    // anger = angled slits, no dots
     return (
       <>
-        <path d="M76 58 L88 66" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-        <path d="M124 58 L112 66" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-        <circle cx={82} cy={64} r={5} fill={INK} />
-        <circle cx={118} cy={64} r={5} fill={INK} />
+        <path d="M74 56 L90 66" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+        <path d="M126 56 L110 66" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      </>
+    );
+  }
+  if (blink) {
+    // blink = short horizontal lines
+    return (
+      <>
+        <path d="M74 62 L90 62" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        <path d="M110 62 L126 62" stroke={INK} strokeWidth={4} strokeLinecap="round" />
       </>
     );
   }
@@ -131,8 +145,13 @@ function Mouth({emotion}: {emotion: Emotion}) {
     case 'happy':
       return <path d="M86 92 Q100 108 114 92" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />;
     case 'grumpy':
+      // gritted teeth: white bar with vertical tooth lines
       return (
-        <rect x={86} y={94} width={28} height={10} rx={3} fill="#ffffff" stroke={INK} strokeWidth={3} />
+        <g>
+          <rect x={86} y={94} width={28} height={10} rx={3} fill="#ffffff" stroke={INK} strokeWidth={3} />
+          <path d="M95 94 L95 104" stroke={INK} strokeWidth={2} />
+          <path d="M105 94 L105 104" stroke={INK} strokeWidth={2} />
+        </g>
       );
     default:
       return <path d="M90 98 L110 98" stroke={INK} strokeWidth={4} strokeLinecap="round" />;
@@ -173,6 +192,8 @@ export const FlatCharacter: React.FC<CharacterProps> = ({
   capColor = '#6E7078',
   hair,
   moustache,
+  scarf = false,
+  blink = false,
   flip = false,
   walking = false,
   walkPhase = 0,
@@ -183,6 +204,15 @@ export const FlatCharacter: React.FC<CharacterProps> = ({
   const headFill = redFace ? lerpColor('#ffffff', '#E53935', redAmount) : '#ffffff';
   const swing = walking ? Math.sin(walkPhase * Math.PI * 2) * 22 : 0;
   const headTilt = emotion === 'confused' ? 8 : 0;
+
+  // Soft contact shadow under the feet — grounds the character on the
+  // road/floor. Seated: under the dangling feet. Ladder: none (up a ladder).
+  const shadow =
+    pose === 'ladder'
+      ? null
+      : pose === 'seated'
+        ? {cy: 276, rx: 56, ry: 7}
+        : {cy: 314, rx: 72, ry: 8};
 
   // Arms: each arm is a line from shoulder; endpoints depend on pose.
   let armL: [number, number, number, number] = [76, 150, 58, 210];
@@ -232,6 +262,10 @@ export const FlatCharacter: React.FC<CharacterProps> = ({
         overflow: 'visible',
       }}
     >
+      {/* contact shadow — under the feet, behind the body */}
+      {shadow && (
+        <ellipse cx={100} cy={shadow.cy} rx={shadow.rx} ry={shadow.ry} fill="#000000" opacity={0.28} />
+      )}
       {skeleton ? (
         <Skeleton />
       ) : (
@@ -286,16 +320,24 @@ export const FlatCharacter: React.FC<CharacterProps> = ({
             {cap === 'peaked' && (
               <>
                 <path d="M52 54 Q100 8 148 54 Q100 36 52 54 Z" fill={capColor} stroke={INK} strokeWidth={4} />
-                <rect x={48} y={50} width={104} height={9} rx={4} fill={capColor} stroke={INK} strokeWidth={3} />
+                <rect x={48} y={50} width={104} height={9} rx={4} fill="#D4A017" stroke={INK} strokeWidth={3} />
+                <circle cx={100} cy={28} r={4} fill="#D4A017" stroke={INK} strokeWidth={2} />
               </>
             )}
-            <Eyes emotion={emotion} />
+            <Eyes emotion={emotion} blink={blink} />
             <Brows emotion={emotion} />
             {moustache && (
               <ellipse cx={100} cy={84} rx={13} ry={5} fill={moustache} />
             )}
             <Mouth emotion={emotion} />
           </g>
+          {/* hero's red scarf — band at the neck + fluttering tail */}
+          {scarf && (
+            <g>
+              <rect x={74} y={126} width={52} height={12} rx={6} fill="#C8102E" stroke={INK} strokeWidth={3} />
+              <path d="M116 132 L140 148 L134 170 L110 148 Z" fill="#C8102E" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+            </g>
+          )}
           {/* check held in front (holdingCheck pose) */}
           {pose === 'holdingCheck' && (
             <g transform="rotate(-8 100 190)">

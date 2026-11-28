@@ -3,6 +3,14 @@
 // the element). size = display width in px. Frame ranges match the measured
 // voice segments exactly. The camera never jump-cuts (see camera.ts) — the
 // shot list marks STORY switches only.
+//
+// GROUNDING RULE: every car's wheels and every character's feet sit ON the
+// road/floor line of the painted background at that shot's camera zoom.
+// The contact shadow (in car.tsx / character.tsx) sells the contact, but
+// the y values below were computed against each background's real road line
+// (street-day road starts ~55% of the picture, dusk ~60%, night ~54%),
+// so nothing floats in front of the houses. Shot 26 is the sofa payoff:
+// three people seated head-to-toe, TV ON in the painted living room.
 import bgStreetDay from '../../backgrounds/bg-street-day.jpg';
 import bgHighway from '../../backgrounds/bg-highway-skyline.jpg';
 import bgRoadSlow from '../../backgrounds/bg-road-slow.jpg';
@@ -70,6 +78,7 @@ export type ShotElement =
       capColor?: string;
       hair?: string;
       moustache?: string;
+      scarf?: boolean;
       flip?: boolean;
       walking?: boolean;
       drive?: {fromX: number; toX: number};
@@ -123,8 +132,8 @@ export const SHOTS: Shot[] = [
     end: 102,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 60, size: 520, spin: true, drive: {fromX: -20, toX: 115}},
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 70, size: 460, spin: true, flip: true, drive: {fromX: 120, toX: -15}},
+      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 70, size: 520, spin: true, drive: {fromX: -20, toX: 115}},
+      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 76, size: 460, spin: true, flip: true, drive: {fromX: 120, toX: -15}},
     ],
   },
   // 2. Red car head-on, HUD 62 MPH RED
@@ -134,7 +143,7 @@ export const SHOTS: Shot[] = [
     end: 149,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'front', x: 50, y: 58, size: 500, grow: {from: 380, to: 620}, driverEmotion: 'neutral'},
+      {kind: 'car', color: '#C8102E', variant: 'front', x: 50, y: 66, size: 500, grow: {from: 380, to: 620}, driverEmotion: 'neutral'},
     ],
     hud: {text: '62 MPH', color: 'red'},
   },
@@ -145,7 +154,7 @@ export const SHOTS: Shot[] = [
     end: 184,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 62, size: 560, brake: true, driverEmotion: 'shock'},
+      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560, brake: true, driverEmotion: 'shock'},
     ],
     hud: {text: '18 MPH', color: 'green'},
   },
@@ -156,7 +165,7 @@ export const SHOTS: Shot[] = [
     end: 228,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 55, size: 500, grow: {from: 620, to: 380}},
+      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 76, size: 500, grow: {from: 620, to: 380}},
     ],
     hud: {text: '62 MPH', color: 'red'},
   },
@@ -167,11 +176,11 @@ export const SHOTS: Shot[] = [
     end: 332,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 16, y: 56, size: 380, brake: true},
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 34, y: 63, size: 360, brake: true},
+      {kind: 'car', color: '#C8102E', variant: 'side', x: 16, y: 62, size: 380, brake: true},
+      {kind: 'car', color: '#1565C0', variant: 'side', x: 34, y: 66, size: 360, brake: true},
       {kind: 'car', color: '#C8CDD2', variant: 'side', x: 52, y: 70, size: 340, brake: true},
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 70, y: 56, size: 360, brake: true, flip: true},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 86, y: 63, size: 340, brake: true, flip: true},
+      {kind: 'car', color: '#2E9E44', variant: 'side', x: 70, y: 62, size: 360, brake: true, flip: true},
+      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 86, y: 66, size: 340, brake: true, flip: true},
       {kind: 'car', color: '#D4A017', variant: 'side', x: 68, y: 72, size: 330, brake: true},
     ],
   },
@@ -205,13 +214,13 @@ export const SHOTS: Shot[] = [
     bg: 'road-slow',
     elements: [{kind: 'prop', prop: 'slowPaint', x: 50, y: 52, size: 780, rotate: -6}],
   },
-  // 9. Camera box close-up, display "27 UNDER LIMIT"
+  // 9. Camera box close-up, display "27 UNDER LIMIT" — pole reaches the ground
   {
     id: 9,
     start: 504,
     end: 550,
     bg: 'street-day',
-    elements: [{kind: 'prop', prop: 'cameraBox', x: 62, y: 42, size: 400, text: '27 UNDER LIMIT'}],
+    elements: [{kind: 'prop', prop: 'cameraBox', x: 72, y: 60, size: 400, text: '27 UNDER LIMIT'}],
   },
   // 10. X-RAY GAG — skeleton driver, bright flash at the start (the ONLY skeleton)
   {
@@ -220,8 +229,8 @@ export const SHOTS: Shot[] = [
     end: 611,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 62, size: 560},
-      {kind: 'character', x: 50, y: 60, size: 300, emotion: 'shock', pose: 'seated', jacket: '#C8102E', skeleton: true},
+      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560},
+      {kind: 'character', x: 50, y: 66, size: 300, emotion: 'shock', pose: 'seated', jacket: '#C8102E', skeleton: true},
     ],
     flash: [{at: 551, dur: 10}],
   },
@@ -232,8 +241,8 @@ export const SHOTS: Shot[] = [
     end: 727,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 60, size: 600, spin: true, driverEmotion: 'happy', show: {from: 612, to: 670}},
-      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 56, size: 500, grow: {from: 560, to: 360}, show: {from: 671, to: 727}},
+      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 600, spin: true, driverEmotion: 'happy', show: {from: 612, to: 670}},
+      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 70, size: 500, grow: {from: 560, to: 360}, show: {from: 671, to: 727}},
       {kind: 'notes', mode: 'burst'},
     ],
     hud: {text: '112 MPH', color: 'red'},
@@ -245,7 +254,7 @@ export const SHOTS: Shot[] = [
     end: 760,
     bg: 'street-day',
     elements: [
-      {kind: 'prop', prop: 'ladder', x: 68, y: 56, size: 150},
+      {kind: 'prop', prop: 'ladder', x: 68, y: 74, size: 150},
       {kind: 'character', x: 68, y: 58, size: 230, emotion: 'neutral', pose: 'ladder', jacket: '#2E9E44', cap: 'flat', capColor: '#6E7078', moustache: '#8a5a2b'},
     ],
   },
@@ -256,7 +265,7 @@ export const SHOTS: Shot[] = [
     end: 804,
     bg: 'workshop',
     elements: [
-      {kind: 'character', x: 40, y: 56, size: 340, emotion: 'thinking', pose: 'onChin', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', hair: '#D9822B', moustache: '#8a5a2b'},
+      {kind: 'character', x: 40, y: 62, size: 340, emotion: 'thinking', pose: 'onChin', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', hair: '#D9822B', moustache: '#8a5a2b', scarf: true},
       {kind: 'prop', prop: 'tablet', x: 74, y: 58, size: 300},
     ],
   },
@@ -267,9 +276,9 @@ export const SHOTS: Shot[] = [
     end: 901,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 62, size: 520, driverEmotion: 'happy', show: {from: 805, to: 833}},
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 62, size: 520, driverEmotion: 'happy', show: {from: 834, to: 862}},
-      {kind: 'car', color: '#D4A017', variant: 'side', x: 50, y: 62, size: 520, driverEmotion: 'happy', show: {from: 863, to: 901}},
+      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', driverCap: 'flat', show: {from: 805, to: 833}},
+      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', show: {from: 834, to: 862}},
+      {kind: 'car', color: '#D4A017', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', show: {from: 863, to: 901}},
     ],
     hud: {
       segments: [
@@ -291,7 +300,7 @@ export const SHOTS: Shot[] = [
     end: 988,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 62, size: 540, driverEmotion: 'confused'},
+      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 72, size: 540, driverEmotion: 'confused', driverCap: 'flat'},
       {kind: 'prop', prop: 'question', x: 50, y: 28, size: 150},
     ],
     hud: {text: '57 MPH UNDER LIMIT', color: 'green'},
@@ -305,7 +314,7 @@ export const SHOTS: Shot[] = [
     elements: [
       {kind: 'prop', prop: 'mailbox', x: 80, y: 66, size: 180},
       {kind: 'car', color: '#C8CDD2', variant: 'rear', x: 22, y: 72, size: 300},
-      {kind: 'character', x: 40, y: 68, size: 230, emotion: 'neutral', pose: 'walking', walking: true, jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', drive: {fromX: 14, toX: 62}},
+      {kind: 'character', x: 40, y: 68, size: 230, emotion: 'neutral', pose: 'walking', walking: true, jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true, drive: {fromX: 14, toX: 62}},
     ],
   },
   // 17. At the mailbox, worried face, arm REACHING to open it
@@ -315,8 +324,8 @@ export const SHOTS: Shot[] = [
     end: 1114,
     bg: 'mailbox',
     elements: [
-      {kind: 'prop', prop: 'mailbox', x: 82, y: 66, size: 200},
-      {kind: 'character', x: 66, y: 66, size: 260, emotion: 'worry', pose: 'reaching', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078'},
+      {kind: 'prop', prop: 'mailbox', x: 82, y: 75, size: 200},
+      {kind: 'character', x: 66, y: 73, size: 260, emotion: 'worry', pose: 'reaching', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
     ],
   },
   // 18. Payoff reveal — SHOCK face, holding up the readable $2,000 check
@@ -327,7 +336,7 @@ export const SHOTS: Shot[] = [
     bg: 'mailbox',
     elements: [
       {kind: 'prop', prop: 'check', x: 50, y: 44, size: 400},
-      {kind: 'character', x: 50, y: 66, size: 280, emotion: 'shock', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078'},
+      {kind: 'character', x: 50, y: 75, size: 280, emotion: 'shock', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
     ],
   },
   // 19. Money RAINING from the sky, driver arms OUT, happy
@@ -337,7 +346,7 @@ export const SHOTS: Shot[] = [
     end: 1234,
     bg: 'mailbox',
     elements: [
-      {kind: 'character', x: 50, y: 64, size: 280, emotion: 'happy', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078'},
+      {kind: 'character', x: 50, y: 64, size: 280, emotion: 'happy', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
       {kind: 'notes', mode: 'rain'},
     ],
   },
@@ -348,7 +357,7 @@ export const SHOTS: Shot[] = [
     end: 1302,
     bg: 'street-night',
     dark: true,
-    elements: [{kind: 'prop', prop: 'jackpot', x: 50, y: 52, size: 400}],
+    elements: [{kind: 'prop', prop: 'jackpot', x: 50, y: 58, size: 400}],
   },
   // 21. The mechanism SHOWN — a lottery drum FULL of cash, dark navy
   {
@@ -357,7 +366,7 @@ export const SHOTS: Shot[] = [
     end: 1391,
     bg: 'street-night',
     dark: true,
-    elements: [{kind: 'prop', prop: 'drum', x: 50, y: 52, size: 440}],
+    elements: [{kind: 'prop', prop: 'drum', x: 50, y: 69, size: 440}],
   },
   // 22. The result — calm slow traffic at dusk, green overhead signs
   {
@@ -367,9 +376,9 @@ export const SHOTS: Shot[] = [
     bg: 'dusk',
     elements: [
       {kind: 'prop', prop: 'overhead', x: 50, y: 20, size: 440, text: 'KEEP IT SLOW'},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 25, y: 62, size: 380},
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 67, size: 360},
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 75, y: 62, size: 380, flip: true},
+      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 28, y: 67, size: 380},
+      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 71, size: 360},
+      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 75, y: 67, size: 380, flip: true},
     ],
   },
   // 23. Slow orderly traffic, a white car enters from the right
@@ -379,8 +388,8 @@ export const SHOTS: Shot[] = [
     end: 1513,
     bg: 'dusk',
     elements: [
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 30, y: 62, size: 360},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 80, y: 66, size: 380, spin: true, drive: {fromX: 112, toX: 55}},
+      {kind: 'car', color: '#2E9E44', variant: 'side', x: 34, y: 72, size: 360},
+      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 80, y: 74, size: 380, spin: true, drive: {fromX: 112, toX: 55}},
     ],
   },
   // 24. The mocker defeated — SAME red car, SAME driver, HUD now GREEN 58 MPH, grumpy
@@ -390,32 +399,34 @@ export const SHOTS: Shot[] = [
     end: 1576,
     bg: 'dusk',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 62, size: 560, driverEmotion: 'grumpy'},
+      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560, driverEmotion: 'grumpy'},
     ],
     hud: {text: '58 MPH', color: 'green'},
   },
   // 25. The stranger's new TV — a family of three on a sofa watching football
+  // (TV is ON in the painted living-room background — no tvGlow overlay)
   {
     id: 25,
     start: 1577,
     end: 1641,
     bg: 'living-room',
     elements: [
-      {kind: 'prop', prop: 'tvGlow', x: 50, y: 36, size: 430},
-      {kind: 'character', x: 32, y: 76, size: 150, emotion: 'happy', pose: 'seated', jacket: '#1565C0'},
-      {kind: 'character', x: 50, y: 78, size: 140, emotion: 'happy', pose: 'seated', jacket: '#C8102E'},
-      {kind: 'character', x: 68, y: 76, size: 150, emotion: 'happy', pose: 'seated', jacket: '#2E9E44'},
+      {kind: 'character', x: 32, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#1565C0'},
+      {kind: 'character', x: 50, y: 76, size: 230, emotion: 'happy', pose: 'seated', jacket: '#C8102E'},
+      {kind: 'character', x: 68, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#2E9E44'},
     ],
   },
-  // 26. Payoff lands on the mocker — the driver's face turns SOLID RED, then STOPS DEAD
+  // 26. Payoff lands on the mocker — THREE on the sofa, the middle one's face
+  // turns SOLID RED, then STOPS DEAD. TV ON in the painted background.
   {
     id: 26,
     start: 1642,
     end: 1731,
     bg: 'living-room',
     elements: [
-      {kind: 'prop', prop: 'tvGlow', x: 50, y: 20, size: 280},
-      {kind: 'character', x: 50, y: 56, size: 430, emotion: 'grumpy', pose: 'standing', jacket: '#C8102E', moustache: '#1a1a1a', redFace: true, redFromFrame: 1691},
+      {kind: 'character', x: 32, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#1565C0'},
+      {kind: 'character', x: 50, y: 76, size: 230, emotion: 'grumpy', pose: 'seated', jacket: '#C8102E', moustache: '#1a1a1a', redFace: true, redFromFrame: 1691},
+      {kind: 'character', x: 68, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#2E9E44'},
     ],
   },
 ];
@@ -445,7 +456,7 @@ export function resolveHud(shot: Shot, frame: number): {text: string; color: 're
 export function flashOpacity(shot: Shot, frame: number): number {
   if (!shot.flash) return 0;
   let opacity = 0;
-  for (const f of shot.flash) {
+  for (let f of shot.flash) {
     if (frame >= f.at && frame <= f.at + f.dur) {
       opacity = Math.max(opacity, 1 - (frame - f.at) / f.dur);
     }
