@@ -1,26 +1,43 @@
-// The 26 shots of the Speed Camera story, staged on the 2D painted world.
-// Positions are % of the 1080x1920 viewport (x = left, y = top, centred on
-// the element). size = display width in px. Frame ranges match the measured
-// voice segments exactly. The camera never jump-cuts (see camera.ts) — the
-// shot list marks STORY switches only.
+// Shot table — one row per shot, driven by the measured voice timings.
+// NO three.js. Cars and characters are PAINTED PNGs (see scene/painted.tsx),
+// NOT SVG stickers. Every element is positioned in % of the 1152x2048
+// BACKGROUND PICTURE (the elements live inside the same transformed layer as
+// the background, so the camera moves them together with the world — a car
+// can never drift off its road line when the camera pans/zooms).
 //
-// GROUNDING RULE: every car's wheels and every character's feet sit ON the
-// road/floor line of the painted background at that shot's camera zoom.
-// The contact shadow (in car.tsx / character.tsx) sells the contact, but
-// the y values below were computed against each background's real road line
-// (street-day road starts ~55% of the picture, dusk ~60%, night ~54%),
-// so nothing floats in front of the houses. Shot 26 is the sofa payoff:
-// three people seated head-to-toe, TV ON in the painted living room.
+// GROUNDING: `y` is the GROUND LINE — the bottom of the element (wheels /
+// feet / pole base / drum stand) sits exactly on it. y is % of picture
+// height. Road-line values were measured from each background painting:
+//   street-day   near 85 / mid 72 / far 60   (vanishing point ~50%,55%)
+//   street-wide  near 85 / mid 70 / far 55
+//   street-pole  road bottom, near 88
+//   street-low   near 88 / mid 75 / far 62
+//   highway      winding curve, centre ~65
+//   workshop     floor 80
+//   mailbox-street  stone path 80
+//   mailbox-close   stone path 85
+//   street-night near 85 / mid 72
+//   night-lamps  road bottom, near 85
+//   street-dusk  near 85 / mid 72
+//   dusk-close   near 88 / mid 75
+//   living-room  floor 88 / sofa seat 76
+//   living-sofa  floor 90 / sofa seat 78
+import type {CarAsset, CharAsset} from './painted';
 import bgStreetDay from '../../backgrounds/bg-street-day.jpg';
-import bgHighway from '../../backgrounds/bg-highway-skyline.jpg';
+import bgHighwaySkyline from '../../backgrounds/bg-highway-skyline.jpg';
 import bgRoadSlow from '../../backgrounds/bg-road-slow.jpg';
 import bgStreetNight from '../../backgrounds/bg-street-night.jpg';
 import bgWorkshop from '../../backgrounds/bg-workshop.jpg';
-import bgMailbox from '../../backgrounds/bg-mailbox-street.jpg';
+import bgMailboxStreet from '../../backgrounds/bg-mailbox-street.jpg';
 import bgLivingRoom from '../../backgrounds/bg-living-room.jpg';
-import bgDusk from '../../backgrounds/bg-street-dusk.jpg';
-import type {Emotion, Pose} from './character';
-import type {CarColor, CarVariant} from './car';
+import bgStreetDusk from '../../backgrounds/bg-street-dusk.jpg';
+import bgStreetWide from '../../backgrounds/bg-street-wide.jpg';
+import bgStreetPole from '../../backgrounds/bg-street-pole.jpg';
+import bgStreetLow from '../../backgrounds/bg-street-low.jpg';
+import bgMailboxClose from '../../backgrounds/bg-mailbox-close.jpg';
+import bgNightLamps from '../../backgrounds/bg-night-lamps.jpg';
+import bgDuskClose from '../../backgrounds/bg-dusk-close.jpg';
+import bgLivingSofa from '../../backgrounds/bg-living-sofa.jpg';
 
 export type BgKey =
   | 'street-day'
@@ -28,19 +45,33 @@ export type BgKey =
   | 'road-slow'
   | 'street-night'
   | 'workshop'
-  | 'mailbox'
+  | 'mailbox-street'
   | 'living-room'
-  | 'dusk';
+  | 'street-dusk'
+  | 'street-wide'
+  | 'street-pole'
+  | 'street-low'
+  | 'mailbox-close'
+  | 'night-lamps'
+  | 'dusk-close'
+  | 'living-sofa';
 
 export const BACKGROUNDS: Record<BgKey, string> = {
   'street-day': bgStreetDay,
-  highway: bgHighway,
+  highway: bgHighwaySkyline,
   'road-slow': bgRoadSlow,
   'street-night': bgStreetNight,
   workshop: bgWorkshop,
-  mailbox: bgMailbox,
+  'mailbox-street': bgMailboxStreet,
   'living-room': bgLivingRoom,
-  dusk: bgDusk,
+  'street-dusk': bgStreetDusk,
+  'street-wide': bgStreetWide,
+  'street-pole': bgStreetPole,
+  'street-low': bgStreetLow,
+  'mailbox-close': bgMailboxClose,
+  'night-lamps': bgNightLamps,
+  'dusk-close': bgDuskClose,
+  'living-sofa': bgLivingSofa,
 };
 
 export type HudDef =
@@ -50,58 +81,42 @@ export type HudDef =
 export type ShotElement =
   | {
       kind: 'car';
-      color: CarColor;
-      variant: CarVariant;
+      asset: CarAsset;
       x: number;
-      y: number;
+      y: number; // ground line: bottom of the wheels, % of picture height
       size: number;
       brake?: boolean;
       flip?: boolean;
-      drive?: {fromX: number; toX: number};
+      drive?: {fromX: number; toX: number; fromY?: number; toY?: number};
       grow?: {from: number; to: number};
-      spin?: boolean;
-      driverEmotion?: Emotion;
-      driverCap?: 'flat' | 'peaked' | 'none';
-      driverJacket?: string;
       show?: {from: number; to: number};
     }
   | {
       kind: 'character';
+      asset: CharAsset;
       x: number;
-      y: number;
+      y: number; // ground line: bottom of the feet, % of picture height
       size: number;
-      emotion: Emotion;
-      pose: Pose;
-      jacket: string;
-      trousers?: string;
-      cap?: 'flat' | 'peaked' | 'none';
-      capColor?: string;
-      hair?: string;
-      moustache?: string;
-      scarf?: boolean;
       flip?: boolean;
-      walking?: boolean;
       drive?: {fromX: number; toX: number};
-      skeleton?: boolean;
-      redFace?: boolean;
-      redFromFrame?: number;
+      bob?: boolean; // walking bob
       show?: {from: number; to: number};
+      anchor?: 'bottom' | 'center';
+      asset2?: CharAsset; // crossfade target (e.g. face turning red)
+      crossfadeFromFrame?: number;
     }
   | {
       kind: 'prop';
       prop:
-        | 'ladder'
-        | 'mailbox'
+        | 'cameraBox'
         | 'check'
-        | 'tablet'
         | 'jackpot'
         | 'drum'
-        | 'question'
         | 'fineSign'
         | 'overhead'
         | 'slowPaint'
-        | 'cameraBox'
-        | 'tvGlow';
+        | 'tablet'
+        | 'question';
       x: number;
       y: number;
       size: number;
@@ -109,6 +124,7 @@ export type ShotElement =
       text2?: string;
       flipAtFrame?: number;
       rotate?: number;
+      anchor?: 'bottom' | 'center';
       show?: {from: number; to: number};
     }
   | {kind: 'notes'; mode: 'burst' | 'rain'};
@@ -118,84 +134,94 @@ export type Shot = {
   start: number;
   end: number;
   bg: BgKey;
-  elements: ShotElement[];
-  hud?: HudDef | null;
   dark?: boolean;
   flash?: {at: number; dur: number}[];
+  hud?: HudDef | null;
+  elements: ShotElement[];
+  captionY?: number; // caption top in px (default 1420); sofa shots use 1080
 };
 
 export const SHOTS: Shot[] = [
-  // 1. HOOK — camera pole, cars passing both ways
+  // 1 — HOOK. Street corner, two cars pass at speed, opposite directions.
   {
     id: 1,
     start: 0,
     end: 102,
     bg: 'street-day',
     elements: [
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 70, size: 520, spin: true, drive: {fromX: -20, toX: 115}},
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 76, size: 460, spin: true, flip: true, drive: {fromX: 120, toX: -15}},
+      {kind: 'car', asset: 'side-blue-neutral', x: 50, y: 78, size: 430, drive: {fromX: -20, toX: 115}},
+      {kind: 'car', asset: 'side-silver-neutral', x: 50, y: 84, size: 490, flip: true, drive: {fromX: 120, toX: -15}},
     ],
   },
-  // 2. Red car head-on, HUD 62 MPH RED
+  // 2 — FRONT approach, straight at the camera, right at the corner.
   {
     id: 2,
     start: 103,
     end: 149,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'front', x: 50, y: 66, size: 500, grow: {from: 380, to: 620}, driverEmotion: 'neutral'},
-    ],
+    bg: 'street-low',
     hud: {text: '62 MPH', color: 'red'},
+    elements: [
+      {kind: 'car', asset: 'front-red-neutral', x: 50, y: 84, size: 620, grow: {from: 380, to: 620}},
+    ],
   },
-  // 3. Braking side profile, HUD flips to 18 MPH GREEN, shock face
+  // 3 — SLAMS THE BRAKES. HUD flips to 18 MPH GREEN. Red car, shock driver.
   {
     id: 3,
     start: 150,
     end: 184,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560, brake: true, driverEmotion: 'shock'},
-    ],
+    bg: 'street-low',
+    captionY: 1560,
     hud: {text: '18 MPH', color: 'green'},
+    elements: [
+      {kind: 'car', asset: 'side-red-shock', x: 50, y: 80, size: 560, brake: true},
+    ],
   },
-  // 4. Rear view speeding away, HUD back to 62 RED
+  // 4 — REAR view, he accelerates away from the corner. HUD back to 62 RED.
   {
     id: 4,
     start: 185,
     end: 228,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 76, size: 500, grow: {from: 620, to: 380}},
-    ],
+    bg: 'street-low',
     hud: {text: '62 MPH', color: 'red'},
+    elements: [
+      {kind: 'car', asset: 'rear-red', x: 50, y: 82, size: 380, grow: {from: 620, to: 380}},
+    ],
   },
-  // 5. Wide aerial — SIX cars all braking at the pole
+  // 5 — EVERY driver slams the brakes. Wide high view of the corner.
   {
     id: 5,
     start: 229,
     end: 332,
-    bg: 'street-day',
+    bg: 'street-wide',
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 16, y: 62, size: 380, brake: true},
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 34, y: 66, size: 360, brake: true},
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 52, y: 70, size: 340, brake: true},
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 70, y: 62, size: 360, brake: true, flip: true},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 86, y: 66, size: 340, brake: true, flip: true},
-      {kind: 'car', color: '#D4A017', variant: 'side', x: 68, y: 72, size: 330, brake: true},
+      {kind: 'car', asset: 'side-red-neutral', x: 16, y: 66, size: 320, brake: true},
+      {kind: 'car', asset: 'side-blue-neutral', x: 34, y: 70, size: 340, brake: true},
+      {kind: 'car', asset: 'side-silver-neutral', x: 52, y: 74, size: 360, brake: true},
+      {kind: 'car', asset: 'side-green-neutral', x: 70, y: 66, size: 320, brake: true, flip: true},
+      {kind: 'car', asset: 'side-white-neutral', x: 86, y: 70, size: 340, brake: true, flip: true},
+      {kind: 'car', asset: 'side-gold-neutral', x: 68, y: 78, size: 380, brake: true},
     ],
   },
-  // 6. Highway to skyline, HUD 101 MPH RED, grumpy driver
+  // 6 — THE HIGHWAY. One red car screams down the sunset highway. HUD 101 RED.
   {
     id: 6,
     start: 333,
     end: 401,
     bg: 'highway',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 60, size: 540, spin: true, drive: {fromX: -15, toX: 105}, driverEmotion: 'grumpy'},
-    ],
+    captionY: 1560,
     hud: {text: '101 MPH', color: 'red'},
+    elements: [
+      {
+        kind: 'car',
+        asset: 'side-red-grumpy',
+        x: 50,
+        y: 68,
+        size: 520,
+        drive: {fromX: -15, toX: 105, fromY: 64, toY: 72},
+      },
+    ],
   },
-  // 7. Fine sign $150 FLIPS to $300, man pointing
+  // 7 — THE FINE. Boss at the corner, pointing at the fine sign ($150 flips to $300).
   {
     id: 7,
     start: 402,
@@ -203,10 +229,10 @@ export const SHOTS: Shot[] = [
     bg: 'street-day',
     elements: [
       {kind: 'prop', prop: 'fineSign', x: 50, y: 38, size: 360, text: '$150', text2: '$300', flipAtFrame: 421},
-      {kind: 'character', x: 50, y: 74, size: 220, emotion: 'thinking', pose: 'pointing', jacket: '#2F6B3C', cap: 'peaked', capColor: '#2F6B3C', moustache: '#8a8f96'},
+      {kind: 'character', asset: 'boss-pointing', x: 50, y: 84, size: 230},
     ],
   },
-  // 8. Top-down, giant SLOW! painted on the road
+  // 8 — THE LAW says SLOW! Top-down asphalt.
   {
     id: 8,
     start: 441,
@@ -214,72 +240,73 @@ export const SHOTS: Shot[] = [
     bg: 'road-slow',
     elements: [{kind: 'prop', prop: 'slowPaint', x: 50, y: 52, size: 780, rotate: -6}],
   },
-  // 9. Camera box close-up, display "27 UNDER LIMIT" — pole reaches the ground
+  // 9 — THE INVENTOR'S CORNER: the camera pole itself, pole reaching the
+  // ground, display fully inside its panel.
   {
     id: 9,
     start: 504,
     end: 550,
-    bg: 'street-day',
-    elements: [{kind: 'prop', prop: 'cameraBox', x: 72, y: 60, size: 400, text: '27 UNDER LIMIT'}],
+    bg: 'street-low',
+    elements: [
+      {kind: 'prop', prop: 'cameraBox', x: 72, y: 90, size: 230, anchor: 'bottom', text: '27 UNDER LIMIT'},
+    ],
   },
-  // 10. X-RAY GAG — skeleton driver, bright flash at the start (the ONLY skeleton)
+  // 10 — X-RAY GAG. The skeleton is the driver (flash + skeleton overlay).
   {
     id: 10,
     start: 551,
     end: 611,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560},
-      {kind: 'character', x: 50, y: 66, size: 300, emotion: 'shock', pose: 'seated', jacket: '#C8102E', skeleton: true},
-    ],
+    bg: 'street-low',
+    captionY: 1560,
     flash: [{at: 551, dur: 10}],
+    elements: [
+      {kind: 'car', asset: 'side-red-neutral', x: 50, y: 80, size: 560},
+      {kind: 'character', asset: 'skeleton', x: 50, y: 72, size: 170, anchor: 'center'},
+    ],
   },
-  // 11. The mocker — rich guy, banknotes BURST, HUD 112 MPH RED, then rear view away
+  // 11 — HAPPY drivers, HUD 112 RED, rear view pulls away, banknote burst.
   {
     id: 11,
     start: 612,
     end: 727,
-    bg: 'street-day',
+    bg: 'street-low',
+    captionY: 1560,
+    hud: {text: '112 MPH', color: 'red'},
     elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 600, spin: true, driverEmotion: 'happy', show: {from: 612, to: 670}},
-      {kind: 'car', color: '#C8102E', variant: 'rear', x: 50, y: 70, size: 500, grow: {from: 560, to: 360}, show: {from: 671, to: 727}},
+      {kind: 'car', asset: 'side-red-happy', x: 50, y: 80, size: 600, show: {from: 612, to: 670}},
+      {kind: 'car', asset: 'rear-red', x: 50, y: 82, size: 360, grow: {from: 560, to: 360}, show: {from: 671, to: 727}},
       {kind: 'notes', mode: 'burst'},
     ],
-    hud: {text: '112 MPH', color: 'red'},
   },
-  // 12. The pivot hero — one man in a GREEN jacket ON a ladder at the pole
+  // 12 — THE LADDER. Inventor climbs the pole (painted pole in the bg,
+  // character carries his own ladder in the painting).
   {
     id: 12,
     start: 728,
     end: 760,
-    bg: 'street-day',
+    bg: 'street-pole',
     elements: [
-      {kind: 'prop', prop: 'ladder', x: 68, y: 74, size: 150},
-      {kind: 'character', x: 68, y: 58, size: 230, emotion: 'neutral', pose: 'ladder', jacket: '#2E9E44', cap: 'flat', capColor: '#6E7078', moustache: '#8a5a2b'},
+      {kind: 'character', asset: 'ladder-green', x: 66, y: 78, size: 240},
     ],
   },
-  // 13. Inventor close-up with the tablet showing the new rule
+  // 13 — THE WORKSHOP. Inventor at his bench, thinking, tablet beside him.
   {
     id: 13,
     start: 761,
     end: 804,
     bg: 'workshop',
     elements: [
-      {kind: 'character', x: 40, y: 62, size: 340, emotion: 'thinking', pose: 'onChin', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', hair: '#D9822B', moustache: '#8a5a2b', scarf: true},
-      {kind: 'prop', prop: 'tablet', x: 74, y: 58, size: 300},
+      {kind: 'character', asset: 'hero-thinking', x: 38, y: 80, size: 280},
+      {kind: 'prop', prop: 'tablet', x: 76, y: 58, size: 300},
     ],
   },
-  // 14. The camera flashes GOOD drivers — green, blue, gold in turn, each FLASHED!
+  // 14 — THE SCOREBOARD. Three happy drivers in turn, each FLASHED! (58/55/59).
   {
     id: 14,
     start: 805,
     end: 901,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', driverCap: 'flat', show: {from: 805, to: 833}},
-      {kind: 'car', color: '#1565C0', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', show: {from: 834, to: 862}},
-      {kind: 'car', color: '#D4A017', variant: 'side', x: 50, y: 66, size: 520, driverEmotion: 'happy', show: {from: 863, to: 901}},
-    ],
+    bg: 'street-low',
+    captionY: 1560,
     hud: {
       segments: [
         {from: 805, to: 833, text: '58 MPH FLASHED!', color: 'green'},
@@ -292,152 +319,171 @@ export const SHOTS: Shot[] = [
       {at: 834, dur: 6},
       {at: 863, dur: 6},
     ],
+    elements: [
+      {kind: 'car', asset: 'side-green-happy', x: 50, y: 80, size: 520, show: {from: 805, to: 833}},
+      {kind: 'car', asset: 'side-blue-happy', x: 50, y: 80, size: 520, show: {from: 834, to: 862}},
+      {kind: 'car', asset: 'side-gold-happy', x: 50, y: 80, size: 520, show: {from: 863, to: 901}},
+    ],
   },
-  // 15. The question — confused driver, big yellow "?", HUD 57 UNDER LIMIT GREEN
+  // 15 — THE SILVER DRIVER: confused face, big question mark. HUD 57 UNDER LIMIT.
   {
     id: 15,
     start: 902,
     end: 988,
-    bg: 'street-day',
-    elements: [
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 50, y: 72, size: 540, driverEmotion: 'confused', driverCap: 'flat'},
-      {kind: 'prop', prop: 'question', x: 50, y: 28, size: 150},
-    ],
+    bg: 'street-low',
+    captionY: 1560,
     hud: {text: '57 MPH UNDER LIMIT', color: 'green'},
+    elements: [
+      {kind: 'car', asset: 'side-silver-confused', x: 50, y: 80, size: 540},
+      {kind: 'prop', prop: 'question', x: 50, y: 42, size: 150},
+    ],
   },
-  // 16. A week later — the driver WALKS to his mailbox (real walk gait)
+  // 16 — THE MAILBOX CORNER: hero walks home along the stone path toward
+  // the red mailbox painted at bottom-left; silver car parked by the cottage.
   {
     id: 16,
     start: 989,
     end: 1079,
-    bg: 'mailbox',
+    bg: 'mailbox-street',
     elements: [
-      {kind: 'prop', prop: 'mailbox', x: 80, y: 66, size: 180},
-      {kind: 'car', color: '#C8CDD2', variant: 'rear', x: 22, y: 72, size: 300},
-      {kind: 'character', x: 40, y: 68, size: 230, emotion: 'neutral', pose: 'walking', walking: true, jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true, drive: {fromX: 14, toX: 62}},
+      {kind: 'car', asset: 'rear-silver', x: 82, y: 84, size: 280},
+      {kind: 'character', asset: 'hero-walking', x: 50, y: 84, size: 270, drive: {fromX: 62, toX: 20}, bob: true},
     ],
   },
-  // 17. At the mailbox, worried face, arm REACHING to open it
+  // 17 — AT THE MAILBOX (close view): worried, arm reaching for the
+  // red mailbox painted on the cottage door.
   {
     id: 17,
     start: 1080,
     end: 1114,
-    bg: 'mailbox',
+    bg: 'mailbox-close',
     elements: [
-      {kind: 'prop', prop: 'mailbox', x: 82, y: 75, size: 200},
-      {kind: 'character', x: 66, y: 73, size: 260, emotion: 'worry', pose: 'reaching', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
+      {kind: 'character', asset: 'hero-reaching', x: 56, y: 84, size: 270, flip: true},
     ],
   },
-  // 18. Payoff reveal — SHOCK face, holding up the readable $2,000 check
+  // 18 — THE CHECK: $2,000, GOOD DRIVER LOTTERY. Hero in shock.
   {
     id: 18,
     start: 1115,
     end: 1186,
-    bg: 'mailbox',
+    bg: 'mailbox-close',
     elements: [
-      {kind: 'prop', prop: 'check', x: 50, y: 44, size: 400},
-      {kind: 'character', x: 50, y: 75, size: 280, emotion: 'shock', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
+      {kind: 'prop', prop: 'check', x: 50, y: 42, size: 420, text: '$2,000', text2: 'GOOD DRIVER LOTTERY'},
+      {kind: 'character', asset: 'hero-shock', x: 50, y: 84, size: 270},
     ],
   },
-  // 19. Money RAINING from the sky, driver arms OUT, happy
+  // 19 — MONEY RAIN. Hero arms out, happy, banknotes falling.
   {
     id: 19,
     start: 1187,
     end: 1234,
-    bg: 'mailbox',
+    bg: 'mailbox-street',
+    captionY: 1690,
     elements: [
-      {kind: 'character', x: 50, y: 64, size: 280, emotion: 'happy', pose: 'armsOut', jacket: '#E8912D', cap: 'flat', capColor: '#6E7078', scarf: true},
+      {kind: 'character', asset: 'hero-happy', x: 50, y: 84, size: 280},
       {kind: 'notes', mode: 'rain'},
     ],
   },
-  // 20. "You see" VISUAL-MODE SWITCH — dark navy, camera box becomes a JACKPOT machine
+  // 20 — THE JACKPOT. Dark mode switch; slot machine, three red 7s.
   {
     id: 20,
     start: 1235,
     end: 1302,
     bg: 'street-night',
     dark: true,
-    elements: [{kind: 'prop', prop: 'jackpot', x: 50, y: 58, size: 400}],
+    elements: [
+      {kind: 'prop', prop: 'jackpot', x: 50, y: 58, size: 400},
+    ],
   },
-  // 21. The mechanism SHOWN — a lottery drum FULL of cash, dark navy
+  // 21 — THE LOTTERY DRUM, night street, glowing lamps, wet road.
   {
     id: 21,
     start: 1303,
     end: 1391,
-    bg: 'street-night',
+    bg: 'night-lamps',
     dark: true,
-    elements: [{kind: 'prop', prop: 'drum', x: 50, y: 69, size: 440}],
+    elements: [
+      {kind: 'prop', prop: 'drum', x: 50, y: 82, size: 440, anchor: 'bottom'},
+    ],
   },
-  // 22. The result — calm slow traffic at dusk, green overhead signs
+  // 22 — EVERYBODY WINS. Three cars, dusk street, overhead sign KEEP IT SLOW.
   {
     id: 22,
     start: 1392,
     end: 1475,
-    bg: 'dusk',
+    bg: 'street-dusk',
+    captionY: 1620,
     elements: [
       {kind: 'prop', prop: 'overhead', x: 50, y: 20, size: 440, text: 'KEEP IT SLOW'},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 28, y: 67, size: 380},
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 50, y: 71, size: 360},
-      {kind: 'car', color: '#C8CDD2', variant: 'side', x: 75, y: 67, size: 380, flip: true},
+      {kind: 'car', asset: 'side-white-neutral', x: 28, y: 72, size: 380},
+      {kind: 'car', asset: 'side-green-neutral', x: 50, y: 76, size: 360},
+      {kind: 'car', asset: 'side-silver-neutral', x: 75, y: 72, size: 380, flip: true},
     ],
   },
-  // 23. Slow orderly traffic, a white car enters from the right
+  // 23 — DUSK, close view. Green car holds, then the white car drives in from the right.
   {
     id: 23,
     start: 1476,
     end: 1513,
-    bg: 'dusk',
+    bg: 'dusk-close',
+    captionY: 1560,
     elements: [
-      {kind: 'car', color: '#2E9E44', variant: 'side', x: 34, y: 72, size: 360},
-      {kind: 'car', color: '#F2F2F2', variant: 'side', x: 80, y: 74, size: 380, spin: true, drive: {fromX: 112, toX: 55}},
+      {kind: 'car', asset: 'side-green-neutral', x: 34, y: 78, size: 360},
+      {kind: 'car', asset: 'side-white-neutral', x: 50, y: 80, size: 380, drive: {fromX: 112, toX: 55}},
     ],
   },
-  // 24. The mocker defeated — SAME red car, SAME driver, HUD now GREEN 58 MPH, grumpy
+  // 24 — THE LAW. Grumpy red driver, green 58 UNDER LIMIT.
   {
     id: 24,
     start: 1514,
     end: 1576,
-    bg: 'dusk',
-    elements: [
-      {kind: 'car', color: '#C8102E', variant: 'side', x: 50, y: 70, size: 560, driverEmotion: 'grumpy'},
-    ],
+    bg: 'dusk-close',
+    captionY: 1560,
     hud: {text: '58 MPH', color: 'green'},
+    elements: [
+      {kind: 'car', asset: 'side-red-grumpy', x: 50, y: 80, size: 560},
+    ],
   },
-  // 25. The stranger's new TV — a family of three on a sofa watching football
-  // (TV is ON in the painted living-room background — no tvGlow overlay)
+  // 25 — THE PAYOFF, living room. Trio on the sofa, TV ON with football.
+  // Caption moved up (1080) so it never crosses the trio's chests.
   {
     id: 25,
     start: 1577,
     end: 1641,
     bg: 'living-room',
+    captionY: 900,
     elements: [
-      {kind: 'character', x: 32, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#1565C0'},
-      {kind: 'character', x: 50, y: 76, size: 230, emotion: 'happy', pose: 'seated', jacket: '#C8102E'},
-      {kind: 'character', x: 68, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#2E9E44'},
+      {kind: 'character', asset: 'seated-blue', x: 32, y: 80, size: 240},
+      {kind: 'character', asset: 'seated-red', x: 50, y: 82, size: 230},
+      {kind: 'character', asset: 'seated-green', x: 68, y: 80, size: 240},
     ],
   },
-  // 26. Payoff lands on the mocker — THREE on the sofa, the middle one's face
-  // turns SOLID RED, then STOPS DEAD. TV ON in the painted background.
+  // 26 — THE FACE TURNS RED. Same sofa, close view; the middle man's face
+  // crossfades from happy to solid red, gritted teeth.
   {
     id: 26,
     start: 1642,
     end: 1731,
-    bg: 'living-room',
+    bg: 'living-sofa',
+    captionY: 900,
     elements: [
-      {kind: 'character', x: 32, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#1565C0'},
-      {kind: 'character', x: 50, y: 76, size: 230, emotion: 'grumpy', pose: 'seated', jacket: '#C8102E', moustache: '#1a1a1a', redFace: true, redFromFrame: 1691},
-      {kind: 'character', x: 68, y: 74, size: 240, emotion: 'happy', pose: 'seated', jacket: '#2E9E44'},
+      {kind: 'character', asset: 'seated-blue', x: 30, y: 80, size: 250},
+      {
+        kind: 'character',
+        asset: 'seated-red',
+        asset2: 'seated-red-grumpy',
+        crossfadeFromFrame: 1691,
+        x: 50,
+        y: 82,
+        size: 240,
+      },
+      {kind: 'character', asset: 'seated-green', x: 70, y: 80, size: 250},
     ],
   },
 ];
 
 export function getShot(frame: number): Shot {
-  for (let i = 0; i < SHOTS.length; i++) {
-    if (frame >= SHOTS[i].start && frame <= SHOTS[i].end) {
-      return SHOTS[i];
-    }
-  }
-  return SHOTS[SHOTS.length - 1];
+  return SHOTS.find((s) => frame >= s.start && frame <= s.end) ?? SHOTS[0];
 }
 
 export function resolveHud(shot: Shot, frame: number): {text: string; color: 'red' | 'green'} | null {
@@ -456,7 +502,7 @@ export function resolveHud(shot: Shot, frame: number): {text: string; color: 're
 export function flashOpacity(shot: Shot, frame: number): number {
   if (!shot.flash) return 0;
   let opacity = 0;
-  for (let f of shot.flash) {
+  for (const f of shot.flash) {
     if (frame >= f.at && frame <= f.at + f.dur) {
       opacity = Math.max(opacity, 1 - (frame - f.at) / f.dur);
     }
