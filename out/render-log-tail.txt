@@ -1,53 +1,156 @@
-Bundling 6%
-Bundling 21%
-Bundling 32%
-Bundling 43%
-Bundling 54%
-Bundling 65%
-Bundling 71%
-Bundling 76%
-Bundling 81%
-Bundling 87%
-Bundling 92%
-Bundling 99%
-Bundling 100%
-
-[31mError: Module not found: Error: Can't resolve './scene/character' in '/home/runner/work/speed-camera-2d/speed-camera-2d/src'[39m
-[31mresolve './scene/character' in '/home/runner/work/speed-camera-2d/speed-camera-2d/src'[39m
-[31m  using description file: /home/runner/work/speed-camera-2d/speed-camera-2d/package.json (relative path: ./src)[39m
-[31m    Field 'browser' doesn't contain a valid alias configuration[39m
-[31m    using description file: /home/runner/work/speed-camera-2d/speed-camera-2d/package.json (relative path: ./src/scene/character)[39m
-[31m      no extension[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character doesn't exist[39m
-[31m      .ts[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.ts doesn't exist[39m
-[31m      .tsx[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.tsx doesn't exist[39m
-[31m      .web.js[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.web.js doesn't exist[39m
-[31m      .js[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.js doesn't exist[39m
-[31m      .jsx[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.jsx doesn't exist[39m
-[31m      .mjs[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.mjs doesn't exist[39m
-[31m      .cjs[39m
-[31m        Field 'browser' doesn't contain a valid alias configuration[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character.cjs doesn't exist[39m
-[31m      as directory[39m
-[31m        /home/runner/work/speed-camera-2d/speed-camera-2d/src/scene/character doesn't exist[39m
-[31m    at runWebpack (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/bundler/dist/bundle.js:239:23)[39m
-[31m    at async Object.internalBundle (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/bundler/dist/bundle.js:243:13)[39m
-[31m    at async bundleOnCli (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/setup-cache.js:153:21)[39m
-[31m    at async bundleOnCliOrTakeServeUrl (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/setup-cache.js:35:21)[39m
-[31m    at async renderVideoFlow (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/render-flows/render.js:184:53)[39m
-[31m    at async render (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/render.js:177:5)[39m
-[31m    at async runCli (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/index.js:120:13)[39m
-[31m    at async cli (/home/runner/work/speed-camera-2d/speed-camera-2d/node_modules/@remotion/cli/dist/index.js:231:18)[39m
+2, time remaining: 8s
+Rendered 1599/1732, time remaining: 8s
+Rendered 1600/1732, time remaining: 8s
+Rendered 1601/1732, time remaining: 8s
+Rendered 1602/1732, time remaining: 8s
+Rendered 1603/1732, time remaining: 8s
+Rendered 1604/1732, time remaining: 8s
+Rendered 1604/1732, time remaining: 8s
+Rendered 1605/1732, time remaining: 8s
+Rendered 1606/1732, time remaining: 8s
+Rendered 1607/1732, time remaining: 7s
+Rendered 1608/1732, time remaining: 7s
+Rendered 1609/1732, time remaining: 7s
+Rendered 1610/1732, time remaining: 7s
+Rendered 1611/1732, time remaining: 7s
+Rendered 1612/1732, time remaining: 7s
+Rendered 1612/1732, time remaining: 7s
+Rendered 1613/1732, time remaining: 7s
+Rendered 1614/1732, time remaining: 7s
+Rendered 1615/1732, time remaining: 7s
+Rendered 1616/1732, time remaining: 7s
+Rendered 1617/1732, time remaining: 7s
+Rendered 1618/1732, time remaining: 7s
+Rendered 1619/1732, time remaining: 7s
+Rendered 1620/1732, time remaining: 7s
+Rendered 1620/1732, time remaining: 7s
+Rendered 1621/1732, time remaining: 7s
+Rendered 1622/1732, time remaining: 6s
+Rendered 1623/1732, time remaining: 6s
+Rendered 1624/1732, time remaining: 6s
+Rendered 1625/1732, time remaining: 6s
+Rendered 1626/1732, time remaining: 6s
+Rendered 1627/1732, time remaining: 6s
+Rendered 1628/1732, time remaining: 6s
+Rendered 1628/1732, time remaining: 6s
+Rendered 1629/1732, time remaining: 6s
+Rendered 1630/1732, time remaining: 6s
+Rendered 1631/1732, time remaining: 6s
+Rendered 1632/1732, time remaining: 6s
+Rendered 1633/1732, time remaining: 6s
+Rendered 1634/1732, time remaining: 6s
+Rendered 1635/1732, time remaining: 6s
+Rendered 1636/1732, time remaining: 5s
+Rendered 1636/1732, time remaining: 5s
+Rendered 1637/1732, time remaining: 5s
+Rendered 1638/1732, time remaining: 5s
+Rendered 1639/1732, time remaining: 5s
+Rendered 1640/1732, time remaining: 5s
+Rendered 1641/1732, time remaining: 5s
+Rendered 1642/1732, time remaining: 5s
+Rendered 1642/1732, time remaining: 5s
+Rendered 1643/1732, time remaining: 5s
+Rendered 1644/1732, time remaining: 5s
+Rendered 1645/1732, time remaining: 5s
+Rendered 1646/1732, time remaining: 5s
+Rendered 1647/1732, time remaining: 5s
+Rendered 1648/1732, time remaining: 5s
+Rendered 1649/1732, time remaining: 5s
+Rendered 1649/1732, time remaining: 5s
+Rendered 1650/1732, time remaining: 5s
+Rendered 1651/1732, time remaining: 5s
+Rendered 1652/1732, time remaining: 5s
+Rendered 1653/1732, time remaining: 5s
+Rendered 1654/1732, time remaining: 4s
+Rendered 1655/1732, time remaining: 4s
+Rendered 1656/1732, time remaining: 4s
+Rendered 1657/1732, time remaining: 4s
+Rendered 1657/1732, time remaining: 4s
+Rendered 1658/1732, time remaining: 4s
+Rendered 1659/1732, time remaining: 4s
+Rendered 1660/1732, time remaining: 4s
+Rendered 1661/1732, time remaining: 4s
+Rendered 1662/1732, time remaining: 4s
+Rendered 1663/1732, time remaining: 4s
+Rendered 1664/1732, time remaining: 4s
+Rendered 1665/1732, time remaining: 4s
+Rendered 1665/1732, time remaining: 4s
+Rendered 1666/1732, time remaining: 4s
+Rendered 1667/1732, time remaining: 4s
+Rendered 1668/1732, time remaining: 4s
+Rendered 1669/1732, time remaining: 4s
+Rendered 1670/1732, time remaining: 3s
+Rendered 1671/1732, time remaining: 3s
+Rendered 1672/1732, time remaining: 3s
+Rendered 1673/1732, time remaining: 3s
+Rendered 1674/1732, time remaining: 3s
+Rendered 1674/1732, time remaining: 3s
+Rendered 1675/1732, time remaining: 3s
+Rendered 1676/1732, time remaining: 3s
+Rendered 1677/1732, time remaining: 3s
+Rendered 1678/1732, time remaining: 3s
+Rendered 1679/1732, time remaining: 3s
+Rendered 1680/1732, time remaining: 3s
+Rendered 1681/1732, time remaining: 3s
+Rendered 1682/1732, time remaining: 3s
+Rendered 1683/1732, time remaining: 3s
+Rendered 1683/1732, time remaining: 3s
+Rendered 1684/1732, time remaining: 3s
+Rendered 1685/1732, time remaining: 3s
+Rendered 1686/1732, time remaining: 2s
+Rendered 1687/1732, time remaining: 2s
+Rendered 1688/1732, time remaining: 2s
+Rendered 1689/1732, time remaining: 2s
+Rendered 1690/1732, time remaining: 2s
+Rendered 1691/1732, time remaining: 2s
+Rendered 1692/1732, time remaining: 2s
+Rendered 1692/1732, time remaining: 2s
+Rendered 1693/1732, time remaining: 2s
+Rendered 1694/1732, time remaining: 2s
+Rendered 1695/1732, time remaining: 2s
+Rendered 1696/1732, time remaining: 2s
+Rendered 1697/1732, time remaining: 2s
+Rendered 1698/1732, time remaining: 2s
+Rendered 1699/1732, time remaining: 2s
+Rendered 1700/1732, time remaining: 2s
+Rendered 1700/1732, time remaining: 2s
+Rendered 1701/1732, time remaining: 1s
+Rendered 1702/1732, time remaining: 1s
+Rendered 1703/1732, time remaining: 1s
+Rendered 1704/1732, time remaining: 1s
+Rendered 1705/1732, time remaining: 1s
+Rendered 1706/1732, time remaining: 1s
+Rendered 1707/1732, time remaining: 1s
+Rendered 1707/1732, time remaining: 1s
+Rendered 1708/1732, time remaining: 1s
+Rendered 1709/1732, time remaining: 1s
+Rendered 1710/1732, time remaining: 1s
+Rendered 1711/1732, time remaining: 1s
+Rendered 1712/1732, time remaining: 1s
+Rendered 1713/1732, time remaining: 1s
+Rendered 1714/1732, time remaining: 1s
+Rendered 1715/1732, time remaining: 1s
+Rendered 1716/1732, time remaining: 1s
+Rendered 1717/1732, time remaining: 0s
+Rendered 1717/1732, time remaining: 0s
+Rendered 1718/1732, time remaining: 0s
+Rendered 1719/1732, time remaining: 0s
+Rendered 1720/1732, time remaining: 0s
+Rendered 1721/1732, time remaining: 0s
+Rendered 1722/1732, time remaining: 0s
+Rendered 1723/1732, time remaining: 0s
+Rendered 1724/1732, time remaining: 0s
+Rendered 1725/1732, time remaining: 0s
+Rendered 1726/1732, time remaining: 0s
+Rendered 1726/1732, time remaining: 0s
+Rendered 1727/1732, time remaining: 0s
+Rendered 1728/1732, time remaining: 0s
+Rendered 1729/1732, time remaining: 0s
+Rendered 1730/1732, time remaining: 0s
+Rendered 1731/1732, time remaining: 0s
+Encoded 1340/1732
+Encoded 1348/1732
+Encoded 1364/1732
+Encoded 1386/1732
+Encoded 1732/1732
+[34m○                    out/speed-camera-full.mp4[39m [90m60.6 MB[39m
