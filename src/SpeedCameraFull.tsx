@@ -100,6 +100,8 @@ function renderElement(el: ShotElement, frame: number, shot: Shot): React.ReactN
           capColor={el.capColor}
           hair={el.hair}
           moustache={el.moustache}
+          scarf={el.scarf}
+          blink={(frame % 100) < 5}
           flip={el.flip}
           walking={el.walking}
           walkPhase={((frame - shot.start) * 0.09) % 1}
