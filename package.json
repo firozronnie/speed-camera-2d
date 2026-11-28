@@ -1,0 +1,1 @@
+{"dependencies":{"@remotion/cli":"^4.0.0","react":"19.1.0","react-dom":"19.1.0","remotion":"^4.0.0"},"devDependencies":{"@types/react":"19.1.0","typescript":"^5.6.0"},"name":"speed-camera-2d","private":true,"scripts":{"render":"remotion render SpeedCameraFull out/speed-camera-full.mp4 --gl=swangle --codec=h264 --overwrite","start":"remotion studio"},"version":"1.0.0"}
