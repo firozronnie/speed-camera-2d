@@ -1,18 +1,7 @@
-import React from 'react';
 import {Composition} from 'remotion';
-import {SpeedCameraFull} from './SpeedCameraFull';
-
-export const RemotionRoot: React.FC = () => {
-  return (
-    <>
-      <Composition
-        id="SpeedCameraFull"
-        component={SpeedCameraFull}
-        durationInFrames={1732}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-    </>
-  );
-};
+import {Video, TOTAL} from './engine/render/Video';
+export const Root = () => (<>
+  <Composition id="SpeedCameraFull" component={Video} durationInFrames={TOTAL - 708} fps={30} width={1080} height={1920} />
+  <Composition id="Video" component={Video} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
+  <Composition id="Preview" component={Video} durationInFrames={TOTAL} fps={30} width={540} height={960} />
+</>);
